@@ -1,15 +1,15 @@
 <?php
 
-namespace Falak\Apm\Watchers;
+namespace Forest\Apm\Watchers;
 
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Log\Events\MessageLogged;
-use Falak\Apm\Recorder;
+use Forest\Apm\Recorder;
 use Stringable;
 
 /**
  * Captures everything that goes through Laravel's logger (all channels). Use
- * Falak\Apm\Logging\OtlpHandler instead for per-channel Monolog wiring.
+ * Forest\Apm\Logging\OtlpHandler instead for per-channel Monolog wiring.
  */
 final class LogWatcher
 {

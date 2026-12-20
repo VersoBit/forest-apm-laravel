@@ -1,6 +1,6 @@
 <?php
 
-namespace Falak\Apm\Transport;
+namespace Forest\Apm\Transport;
 
 interface Transport
 {

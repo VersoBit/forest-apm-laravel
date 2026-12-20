@@ -1,11 +1,11 @@
 <?php
 
-namespace Falak\Apm\Watchers;
+namespace Forest\Apm\Watchers;
 
 use GuzzleHttp\Promise\Create;
 use Illuminate\Http\Client\Factory;
-use Falak\Apm\Recorder;
-use Falak\Apm\Span;
+use Forest\Apm\Recorder;
+use Forest\Apm\Span;
 use Psr\Http\Message\RequestInterface;
 use Psr\Http\Message\ResponseInterface;
 use Throwable;

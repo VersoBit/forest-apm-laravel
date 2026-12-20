@@ -1,6 +1,6 @@
 <?php
 
-namespace Falak\Apm;
+namespace Forest\Apm;
 
 use Throwable;
 
@@ -50,7 +50,7 @@ final class Span
 
     public function eventType(): ?string
     {
-        return $this->attributes['falak.event.type'] ?? null;
+        return $this->attributes['forest.event.type'] ?? null;
     }
 
     public function recordException(Throwable $e, int $timeNs, bool $handled): void

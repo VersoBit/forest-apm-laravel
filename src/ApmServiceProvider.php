@@ -1,6 +1,6 @@
 <?php
 
-namespace Falak\Apm;
+namespace Forest\Apm;
 
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -8,21 +8,21 @@ use Illuminate\Contracts\Http\Kernel as HttpKernel;
 use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
-use Falak\Apm\Http\RequestMiddleware;
-use Falak\Apm\Otlp\Encoder;
-use Falak\Apm\Transport\SocketTransport;
-use Falak\Apm\Transport\Transport;
-use Falak\Apm\Watchers\CacheWatcher;
-use Falak\Apm\Watchers\CommandWatcher;
-use Falak\Apm\Watchers\ExceptionWatcher;
-use Falak\Apm\Watchers\HttpClientWatcher;
-use Falak\Apm\Watchers\JobWatcher;
-use Falak\Apm\Watchers\LogWatcher;
-use Falak\Apm\Watchers\MailWatcher;
-use Falak\Apm\Watchers\NotificationWatcher;
-use Falak\Apm\Watchers\QueryWatcher;
-use Falak\Apm\Watchers\RequestWatcher;
-use Falak\Apm\Watchers\ScheduleWatcher;
+use Forest\Apm\Http\RequestMiddleware;
+use Forest\Apm\Otlp\Encoder;
+use Forest\Apm\Transport\SocketTransport;
+use Forest\Apm\Transport\Transport;
+use Forest\Apm\Watchers\CacheWatcher;
+use Forest\Apm\Watchers\CommandWatcher;
+use Forest\Apm\Watchers\ExceptionWatcher;
+use Forest\Apm\Watchers\HttpClientWatcher;
+use Forest\Apm\Watchers\JobWatcher;
+use Forest\Apm\Watchers\LogWatcher;
+use Forest\Apm\Watchers\MailWatcher;
+use Forest\Apm\Watchers\NotificationWatcher;
+use Forest\Apm\Watchers\QueryWatcher;
+use Forest\Apm\Watchers\RequestWatcher;
+use Forest\Apm\Watchers\ScheduleWatcher;
 use Throwable;
 
 class ApmServiceProvider extends ServiceProvider
@@ -31,20 +31,20 @@ class ApmServiceProvider extends ServiceProvider
 
     public function register(): void
     {
-        $this->mergeConfigFrom(__DIR__.'/../config/falak-apm.php', 'falak-apm');
+        $this->mergeConfigFrom(__DIR__.'/../config/forest-apm.php', 'forest-apm');
 
         $this->app->singleton(Transport::class, function ($app) {
-            $config = $app['config']['falak-apm'];
+            $config = $app['config']['forest-apm'];
 
             return new SocketTransport(
                 [$config['socket'] ?? null, $config['fallback_endpoint'] ?? null],
                 (float) ($config['timeout'] ?? 0.25),
-                'falak-apm-laravel/'.Encoder::VERSION,
+                'forest-apm-laravel/'.Encoder::VERSION,
             );
         });
 
         $this->app->singleton(Recorder::class, function ($app) {
-            $config = $app['config']['falak-apm'];
+            $config = $app['config']['forest-apm'];
 
             return new Recorder(
                 $config,
@@ -63,10 +63,10 @@ class ApmServiceProvider extends ServiceProvider
     public function boot(): void
     {
         if ($this->app->runningInConsole()) {
-            $this->publishes([__DIR__.'/../config/falak-apm.php' => $this->app->configPath('falak-apm.php')], 'falak-apm-config');
+            $this->publishes([__DIR__.'/../config/forest-apm.php' => $this->app->configPath('forest-apm.php')], 'forest-apm-config');
         }
 
-        $config = $this->app['config']['falak-apm'];
+        $config = $this->app['config']['forest-apm'];
 
         if (! ($config['enabled'] ?? true)) {
             return;
@@ -190,7 +190,7 @@ class ApmServiceProvider extends ServiceProvider
         try {
             $recorder = $this->app->make(Recorder::class);
 
-            if (($recorder->context()?->root->attributes['falak.event.type'] ?? null) === 'request') {
+            if (($recorder->context()?->root->attributes['forest.event.type'] ?? null) === 'request') {
                 $this->app->make(RequestWatcher::class)->end(null);
             }
 
@@ -223,15 +223,15 @@ class ApmServiceProvider extends ServiceProvider
         return array_filter([
             'service.name' => $config['service_name'] ?: Str::slug((string) $this->app['config']['app.name']),
             'deployment.environment.name' => (string) $this->app->environment(),
-            'falak.org.id' => $env('FALAK_ORG_ID'),
-            'falak.site.id' => $env('FALAK_SITE_ID'),
-            'falak.server.id' => $env('FALAK_SERVER_ID'),
-            'falak.deployment.id' => $env('FALAK_DEPLOYMENT_ID'),
-            'falak.release.id' => $env('FALAK_RELEASE_ID'),
+            'forest.org.id' => $env('FOREST_ORG_ID'),
+            'forest.site.id' => $env('FOREST_SITE_ID'),
+            'forest.server.id' => $env('FOREST_SERVER_ID'),
+            'forest.deployment.id' => $env('FOREST_DEPLOYMENT_ID'),
+            'forest.release.id' => $env('FOREST_RELEASE_ID'),
             'host.name' => gethostname() ?: null,
             'process.runtime.name' => 'php',
             'process.runtime.version' => PHP_VERSION,
-            'telemetry.sdk.name' => 'falak-apm-laravel',
+            'telemetry.sdk.name' => 'forest-apm-laravel',
             'telemetry.sdk.language' => 'php',
             'telemetry.sdk.version' => Encoder::VERSION,
         ], fn ($v) => $v !== null && $v !== '');

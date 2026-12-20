@@ -1,14 +1,14 @@
 <?php
 
-namespace Falak\Apm\Watchers;
+namespace Forest\Apm\Watchers;
 
 use Illuminate\Contracts\Debug\ExceptionHandler;
-use Falak\Apm\Recorder;
+use Forest\Apm\Recorder;
 use Throwable;
 
 /**
  * Every reported exception becomes an `exception` span event on the current span with
- * falak.exception.handled=true. Request / job / command / schedule watchers flip it to
+ * forest.exception.handled=true. Request / job / command / schedule watchers flip it to
  * handled=false (and the span to ERROR) when the exception escaped the application code.
  */
 final class ExceptionWatcher

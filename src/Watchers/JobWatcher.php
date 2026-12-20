@@ -1,6 +1,6 @@
 <?php
 
-namespace Falak\Apm\Watchers;
+namespace Forest\Apm\Watchers;
 
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Events\Dispatcher;
@@ -10,13 +10,13 @@ use Illuminate\Queue\Events\JobProcessed;
 use Illuminate\Queue\Events\JobProcessing;
 use Illuminate\Queue\Events\JobReleasedAfterException;
 use Illuminate\Queue\Queue;
-use Falak\Apm\Recorder;
-use Falak\Apm\Span;
+use Forest\Apm\Recorder;
+use Forest\Apm\Span;
 use Throwable;
 
 /**
  * Each job on an async connection becomes its own trace, linked to the trace that dispatched
- * it through `falak.traceparent` in the job payload. Sync jobs are child spans of the caller.
+ * it through `forest.traceparent` in the job payload. Sync jobs are child spans of the caller.
  */
 final class JobWatcher
 {
@@ -41,7 +41,7 @@ final class JobWatcher
 
                 $traceparent = $app->make(Recorder::class)->traceparent();
 
-                return $traceparent !== null ? ['falak' => ['traceparent' => $traceparent]] : [];
+                return $traceparent !== null ? ['forest' => ['traceparent' => $traceparent]] : [];
             } catch (Throwable) {
                 return [];
             }
@@ -72,9 +72,9 @@ final class JobWatcher
                 'messaging.system' => 'laravel',
                 'messaging.destination.name' => (string) $job->getQueue(),
                 'messaging.message.id' => (string) $job->getJobId(),
-                'falak.job.class' => $class,
-                'falak.job.attempt' => (int) $job->attempts(),
-                'falak.queue.connection' => (string) $event->connectionName,
+                'forest.job.class' => $class,
+                'forest.job.attempt' => (int) $job->attempts(),
+                'forest.queue.connection' => (string) $event->connectionName,
             ];
 
             if ($event->connectionName === 'sync' && $this->recorder->active()) {
@@ -88,11 +88,11 @@ final class JobWatcher
 
             $links = [];
             $payload = $job->payload();
-            $parent = is_string($payload['falak']['traceparent'] ?? null) ? Recorder::parseTraceparent($payload['falak']['traceparent']) : null;
+            $parent = is_string($payload['forest']['traceparent'] ?? null) ? Recorder::parseTraceparent($payload['forest']['traceparent']) : null;
 
             if ($parent !== null) {
-                $links[] = ['traceId' => $parent['traceId'], 'spanId' => $parent['spanId'], 'attributes' => ['falak.link.type' => 'dispatched_by']];
-                $attributes['falak.job.dispatch_trace_id'] = $parent['traceId'];
+                $links[] = ['traceId' => $parent['traceId'], 'spanId' => $parent['spanId'], 'attributes' => ['forest.link.type' => 'dispatched_by']];
+                $attributes['forest.job.dispatch_trace_id'] = $parent['traceId'];
             }
 
             $span = $this->recorder->beginTrace('job', $class, Span::KIND_CONSUMER, $attributes, null, null, $links);
@@ -114,7 +114,7 @@ final class JobWatcher
             array_splice($this->stack, $index, 1);
 
             if ($span !== null) {
-                $span->attributes['falak.job.status'] = $status;
+                $span->attributes['forest.job.status'] = $status;
 
                 if ($exception !== null) {
                     $this->recorder->recordException($exception, false, $span);

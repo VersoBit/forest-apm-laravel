@@ -1,6 +1,6 @@
 <?php
 
-namespace Falak\Apm\Watchers;
+namespace Forest\Apm\Watchers;
 
 use Illuminate\Cache\Events\CacheHit;
 use Illuminate\Cache\Events\CacheMissed;
@@ -10,8 +10,8 @@ use Illuminate\Cache\Events\KeyWritten;
 use Illuminate\Cache\Events\RetrievingKey;
 use Illuminate\Cache\Events\WritingKey;
 use Illuminate\Contracts\Events\Dispatcher;
-use Falak\Apm\Recorder;
-use Falak\Apm\Span;
+use Forest\Apm\Recorder;
+use Forest\Apm\Span;
 
 final class CacheWatcher
 {
@@ -50,9 +50,9 @@ final class CacheWatcher
         unset($this->starts[$id]);
 
         $this->recorder->record('cache', 'cache '.$op, Span::KIND_INTERNAL, $start, $end, [
-            'falak.cache.op' => $op,
-            'falak.cache.key' => (string) $event->key,
-            'falak.cache.store' => $store,
+            'forest.cache.op' => $op,
+            'forest.cache.key' => (string) $event->key,
+            'forest.cache.store' => $store,
         ]);
     }
 }

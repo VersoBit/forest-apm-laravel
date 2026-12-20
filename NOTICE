@@ -1,0 +1,10 @@
+Forest
+Copyright 2026 Rylea Stark and VersoBit
+
+Forest APM for Laravel is a fork of Falak APM for Laravel
+(https://github.com/falak-sh/falak-apm-laravel).
+
+Falak was originally created by Othman Haba and the Falak contributors
+(including Abdurahman Ibrahem).
+
+Falak and this fork are licensed under the Apache License, Version 2.0.

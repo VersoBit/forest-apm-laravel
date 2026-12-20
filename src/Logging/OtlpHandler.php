@@ -1,9 +1,9 @@
 <?php
 
-namespace Falak\Apm\Logging;
+namespace Forest\Apm\Logging;
 
 use Illuminate\Container\Container;
-use Falak\Apm\Recorder;
+use Forest\Apm\Recorder;
 use Monolog\Handler\AbstractProcessingHandler;
 use Monolog\Level;
 use Monolog\LogRecord;
@@ -12,9 +12,9 @@ use Throwable;
 /**
  * Monolog handler that buffers records as OTLP logs (correlated with the active trace/span).
  *
- *   'channels' => ['falak' => ['driver' => 'monolog', 'handler' => Falak\Apm\Logging\OtlpHandler::class]]
+ *   'channels' => ['forest' => ['driver' => 'monolog', 'handler' => Forest\Apm\Logging\OtlpHandler::class]]
  *
- * Set `falak-apm.logs_via` to 'handler' when using it to avoid double capture.
+ * Set `forest-apm.logs_via` to 'handler' when using it to avoid double capture.
  */
 final class OtlpHandler extends AbstractProcessingHandler
 {
