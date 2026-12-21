@@ -1,9 +1,23 @@
 {
-    "name": "falak/apm-laravel",
-    "description": "Falak APM for Laravel: Nightwatch-style request, query, job, cache, mail, notification, command, schedule, exception and log telemetry exported as OTLP/HTTP JSON to the local falak-agent.",
+    "name": "versobit/forest-apm-laravel",
+    "description": "Forest APM for Laravel: Nightwatch-style request, query, job, cache, mail, notification, command, schedule, exception and log telemetry exported as OTLP/HTTP JSON to the local forest-agent.",
     "type": "library",
     "license": "Apache-2.0",
-    "keywords": ["laravel", "apm", "opentelemetry", "otlp", "observability", "falak"],
+    "keywords": ["laravel", "apm", "opentelemetry", "otlp", "observability", "forest"],
+    "authors": [
+        {
+            "name": "Rylea Stark",
+            "role": "Maintainer, VersoBit"
+        },
+        {
+            "name": "VersoBit",
+            "role": "Organization"
+        },
+        {
+            "name": "Othman Haba",
+            "role": "Original Author, Falak"
+        }
+    ],
     "require": {
         "php": "^8.2",
         "illuminate/contracts": "^12.0|^13.0",
@@ -11,18 +25,18 @@
     },
     "require-dev": {
         "orchestra/testbench": "^10.0|^11.0",
-        "pestphp/pest": "^3.0",
-        "guzzlehttp/guzzle": "^7.8"
+        "pestphp/pest": "^3.0|^4.0|^5.0",
+        "guzzlehttp/guzzle": "^7.8|^8.0"
     },
     "autoload": {
-        "psr-4": { "Falak\\Apm\\": "src/" }
+        "psr-4": { "Forest\\Apm\\": "src/" }
     },
     "autoload-dev": {
-        "psr-4": { "Falak\\Apm\\Tests\\": "tests/" }
+        "psr-4": { "Forest\\Apm\\Tests\\": "tests/" }
     },
     "extra": {
         "laravel": {
-            "providers": ["Falak\\Apm\\ApmServiceProvider"]
+            "providers": ["Forest\\Apm\\ApmServiceProvider"]
         }
     },
     "scripts": {

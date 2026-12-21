@@ -1,41 +1,19 @@
 <?php
 
+use Forest\Apm\Tests\Fixtures\ForestInvoicePaid;
+use Forest\Apm\Tests\Fixtures\ForestWelcomeMail;
 use Illuminate\Console\Events\ScheduledTaskFailed;
 use Illuminate\Console\Events\ScheduledTaskSkipped;
 use Illuminate\Console\Scheduling\Event as ScheduleEvent;
 use Illuminate\Console\Scheduling\Schedule;
-use Illuminate\Mail\Mailable;
 use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Notifications\Events\NotificationFailed;
-use Illuminate\Notifications\Messages\MailMessage;
-use Illuminate\Notifications\Notification;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;
-
-class FalakWelcomeMail extends Mailable
-{
-    public function build()
-    {
-        return $this->subject('Welcome')->html('<p>hi</p>');
-    }
-}
-
-class FalakInvoicePaid extends Notification
-{
-    public function via($notifiable)
-    {
-        return ['mail'];
-    }
-
-    public function toMail($notifiable)
-    {
-        return (new MailMessage)->line('Paid');
-    }
-}
 
 it('records outgoing requests and propagates traceparent', function () {
     Http::fake(['api.example.com/*' => Http::response(['ok' => true], 201)]);
@@ -64,7 +42,7 @@ it('records outgoing requests and propagates traceparent', function () {
 
 it('records mail', function () {
     Route::get('/mail', function () {
-        Mail::to(['a@example.com', 'b@example.com'])->cc('c@example.com')->send(new FalakWelcomeMail);
+        Mail::to(['a@example.com', 'b@example.com'])->cc('c@example.com')->send(new ForestWelcomeMail);
 
         return 'ok';
     });
@@ -74,17 +52,17 @@ it('records mail', function () {
     $mail = $this->transport->spansOfType('mail')[0];
     expect($mail['kind'])->toBe(1)
         ->and($mail['attrs'])->toMatchArray([
-            'falak.mail.class' => FalakWelcomeMail::class,
-            'falak.mail.recipients_count' => 3,
-            'falak.mail.mailer' => 'array',
+            'forest.mail.class' => ForestWelcomeMail::class,
+            'forest.mail.recipients_count' => 3,
+            'forest.mail.mailer' => 'array',
         ]);
 });
 
 it('records notifications sent and failed', function () {
     Route::get('/notify', function () {
         $notifiable = (new AnonymousNotifiable)->route('mail', 'x@example.com');
-        $notifiable->notify(new FalakInvoicePaid);
-        event(new NotificationFailed($notifiable, new FalakInvoicePaid, 'vonage', []));
+        $notifiable->notify(new ForestInvoicePaid);
+        event(new NotificationFailed($notifiable, new ForestInvoicePaid, 'vonage', []));
 
         return 'ok';
     });
@@ -92,14 +70,14 @@ it('records notifications sent and failed', function () {
     $this->get('/notify')->assertOk();
 
     $notifications = collect($this->transport->spansOfType('notification'));
-    expect($notifications->first(fn ($s) => $s['attrs']['falak.notification.status'] === 'sent')['attrs'])->toMatchArray([
-        'falak.notification.class' => FalakInvoicePaid::class,
-        'falak.notification.channel' => 'mail',
-        'falak.notification.status' => 'sent',
+    expect($notifications->first(fn ($s) => $s['attrs']['forest.notification.status'] === 'sent')['attrs'])->toMatchArray([
+        'forest.notification.class' => ForestInvoicePaid::class,
+        'forest.notification.channel' => 'mail',
+        'forest.notification.status' => 'sent',
     ]);
 
-    $failed = $notifications->first(fn ($s) => $s['attrs']['falak.notification.status'] === 'failed');
-    expect($failed['attrs']['falak.notification.channel'])->toBe('vonage')
+    $failed = $notifications->first(fn ($s) => $s['attrs']['forest.notification.status'] === 'failed');
+    expect($failed['attrs']['forest.notification.channel'])->toBe('vonage')
         ->and($failed['status']['code'])->toBe(2);
 });
 
@@ -115,7 +93,7 @@ it('records cache hit, miss, write and forget', function () {
 
     $this->get('/cache')->assertOk();
 
-    $ops = collect($this->transport->spansOfType('cache'))->map(fn ($s) => [$s['attrs']['falak.cache.op'], $s['attrs']['falak.cache.key'], $s['attrs']['falak.cache.store']])->all();
+    $ops = collect($this->transport->spansOfType('cache'))->map(fn ($s) => [$s['attrs']['forest.cache.op'], $s['attrs']['forest.cache.key'], $s['attrs']['forest.cache.store']])->all();
 
     expect($ops)->toContain(['miss', 'missing', 'array'], ['write', 'present', 'array'], ['hit', 'present', 'array'], ['forget', 'present', 'array']);
 });
@@ -128,20 +106,20 @@ function rerouteCommandEvents($app): void
 
 it('records artisan commands as their own trace with exit code', function () {
     rerouteCommandEvents($this->app);
-    Artisan::command('falak:ok', fn () => 0);
-    Artisan::command('falak:bad', fn () => 3);
+    Artisan::command('forest:ok', fn () => 0);
+    Artisan::command('forest:bad', fn () => 3);
 
-    Artisan::call('falak:ok');
-    Artisan::call('falak:bad');
+    Artisan::call('forest:ok');
+    Artisan::call('forest:bad');
 
-    $commands = collect($this->transport->spansOfType('command'))->keyBy(fn ($s) => $s['attrs']['falak.command.name']);
+    $commands = collect($this->transport->spansOfType('command'))->keyBy(fn ($s) => $s['attrs']['forest.command.name']);
 
-    expect($commands['falak:ok']['attrs']['process.exit.code'])->toBe(0)
-        ->and($commands['falak:ok'])->not->toHaveKey('parentSpanId')
-        ->and($commands['falak:ok']['status']['code'])->toBe(0)
-        ->and($commands['falak:bad']['attrs']['process.exit.code'])->toBe(3)
-        ->and($commands['falak:bad']['status']['code'])->toBe(2)
-        ->and($commands['falak:ok']['traceId'])->not->toBe($commands['falak:bad']['traceId']);
+    expect($commands['forest:ok']['attrs']['process.exit.code'])->toBe(0)
+        ->and($commands['forest:ok'])->not->toHaveKey('parentSpanId')
+        ->and($commands['forest:ok']['status']['code'])->toBe(0)
+        ->and($commands['forest:bad']['attrs']['process.exit.code'])->toBe(3)
+        ->and($commands['forest:bad']['status']['code'])->toBe(2)
+        ->and($commands['forest:ok']['traceId'])->not->toBe($commands['forest:bad']['traceId']);
 });
 
 it('records scheduled tasks run by schedule:run', function () {
@@ -149,36 +127,36 @@ it('records scheduled tasks run by schedule:run', function () {
     $ran = false;
     $this->app->make(Schedule::class)->call(function () use (&$ran) {
         $ran = true;
-    })->everyMinute()->name('falak-cleanup');
+    })->everyMinute()->name('forest-cleanup');
 
     Artisan::call('schedule:run');
     expect($ran)->toBeTrue();
 
     $task = $this->transport->spansOfType('scheduled_task')[0];
-    $command = collect($this->transport->spansOfType('command'))->first(fn ($s) => $s['attrs']['falak.command.name'] === 'schedule:run');
+    $command = collect($this->transport->spansOfType('command'))->first(fn ($s) => $s['attrs']['forest.command.name'] === 'schedule:run');
 
     expect($task['attrs'])->toMatchArray([
-        'falak.event.type' => 'scheduled_task',
-        'falak.schedule.name' => 'falak-cleanup',
-        'falak.schedule.expression' => '* * * * *',
-        'falak.schedule.status' => 'finished',
+        'forest.event.type' => 'scheduled_task',
+        'forest.schedule.name' => 'forest-cleanup',
+        'forest.schedule.expression' => '* * * * *',
+        'forest.schedule.status' => 'finished',
     ])->and($task['parentSpanId'])->toBe($command['spanId']);
 });
 
 it('records failed and skipped scheduled tasks as standalone traces', function () {
-    $event = new ScheduleEvent($this->app->make(\Illuminate\Console\Scheduling\CacheEventMutex::class), 'php artisan falak:nightly');
+    $event = new ScheduleEvent($this->app->make(\Illuminate\Console\Scheduling\CacheEventMutex::class), 'php artisan forest:nightly');
     $event->dailyAt('03:00');
 
     event(new \Illuminate\Console\Events\ScheduledTaskStarting($event));
     event(new ScheduledTaskFailed($event, new RuntimeException('nightly failed')));
     event(new ScheduledTaskSkipped($event));
 
-    $tasks = collect($this->transport->spansOfType('scheduled_task'))->keyBy(fn ($s) => $s['attrs']['falak.schedule.status']);
+    $tasks = collect($this->transport->spansOfType('scheduled_task'))->keyBy(fn ($s) => $s['attrs']['forest.schedule.status']);
 
     expect($tasks['failed']['status']['code'])->toBe(2)
-        ->and($tasks['failed']['attrs']['falak.schedule.expression'])->toBe('0 3 * * *')
-        ->and(collect($tasks['failed']['events'])->firstWhere('name', 'exception')['attrs']['falak.exception.handled'])->toBeFalse()
-        ->and($tasks['skipped']['attrs']['falak.schedule.name'])->toBe('php artisan falak:nightly');
+        ->and($tasks['failed']['attrs']['forest.schedule.expression'])->toBe('0 3 * * *')
+        ->and(collect($tasks['failed']['events'])->firstWhere('name', 'exception')['attrs']['forest.exception.handled'])->toBeFalse()
+        ->and($tasks['skipped']['attrs']['forest.schedule.name'])->toBe('php artisan forest:nightly');
 });
 
 it('ships logs as OTLP logs correlated with the active span', function () {
@@ -197,6 +175,6 @@ it('ships logs as OTLP logs correlated with the active span', function () {
         ->and($record['severityText'])->toBe('WARNING')
         ->and($record['traceId'])->toBe($root['traceId'])
         ->and($record['spanId'])->toBe($root['spanId'])
-        ->and($record['attrs']['falak.context.order'])->toBe(7)
-        ->and($record['attrs']['falak.context.password'])->toBe('[redacted]');
+        ->and($record['attrs']['forest.context.order'])->toBe(7)
+        ->and($record['attrs']['forest.context.password'])->toBe('[redacted]');
 });

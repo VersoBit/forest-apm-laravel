@@ -1,12 +1,12 @@
 <?php
 
-namespace Falak\Apm\Watchers;
+namespace Forest\Apm\Watchers;
 
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Mail\Events\MessageSent;
-use Falak\Apm\Recorder;
-use Falak\Apm\Span;
+use Forest\Apm\Recorder;
+use Forest\Apm\Span;
 use Symfony\Component\Mime\Email;
 use Throwable;
 
@@ -50,9 +50,9 @@ final class MailWatcher
             $class = $event->data['__laravel_mailable'] ?? $event->data['__laravel_notification'] ?? 'mail';
 
             $this->recorder->record('mail', $class, Span::KIND_INTERNAL, $start, $end, [
-                'falak.mail.class' => $class,
-                'falak.mail.recipients_count' => $recipients,
-                'falak.mail.mailer' => (string) ($event->data['mailer'] ?? ''),
+                'forest.mail.class' => $class,
+                'forest.mail.recipients_count' => $recipients,
+                'forest.mail.mailer' => (string) ($event->data['mailer'] ?? ''),
             ]);
         });
     }

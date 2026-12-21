@@ -1,10 +1,10 @@
 <?php
 
-namespace Falak\Apm\Http;
+namespace Forest\Apm\Http;
 
 use Closure;
 use Illuminate\Http\Request;
-use Falak\Apm\Watchers\RequestWatcher;
+use Forest\Apm\Watchers\RequestWatcher;
 
 /**
  * Appended to the matched route's middleware so it runs last, right before the controller.

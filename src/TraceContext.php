@@ -1,6 +1,6 @@
 <?php
 
-namespace Falak\Apm;
+namespace Forest\Apm;
 
 /**
  * State of one in-flight trace (a request, job, command or scheduled task).

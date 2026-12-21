@@ -1,11 +1,11 @@
 <?php
 
-namespace Falak\Apm\Watchers;
+namespace Forest\Apm\Watchers;
 
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\Events\QueryExecuted;
-use Falak\Apm\Recorder;
-use Falak\Apm\Span;
+use Forest\Apm\Recorder;
+use Forest\Apm\Span;
 
 final class QueryWatcher
 {
@@ -37,7 +37,7 @@ final class QueryWatcher
                 'db.system.name' => self::SYSTEMS[$driver] ?? $driver,
                 'db.query.text' => $event->sql,
                 'db.namespace' => (string) $connection->getDatabaseName(),
-                'falak.query.connection' => $event->connectionName,
+                'forest.query.connection' => $event->connectionName,
             ]);
         });
     }

@@ -1,6 +1,6 @@
 <?php
 
-namespace Falak\Apm;
+namespace Forest\Apm;
 
 use Illuminate\Support\Str;
 use Throwable;
@@ -68,7 +68,7 @@ final class Redactor
             }
 
             $span->attributes[$key] = match ($key) {
-                'falak.event.type', 'db.query.text', 'falak.cache.key' => $value,
+                'forest.event.type', 'db.query.text', 'forest.cache.key' => $value,
                 'url.full' => $this->url($value),
                 'url.query' => $this->queryString($value),
                 default => $this->isSensitive($key) ? $this->replacement : $value,
@@ -79,8 +79,8 @@ final class Redactor
             $span->attributes['db.query.text'] = $this->sql($span->attributes['db.query.text']);
         }
 
-        if (isset($span->attributes['falak.cache.key']) && is_string($span->attributes['falak.cache.key'])) {
-            $span->attributes['falak.cache.key'] = $this->cacheKey($span->attributes['falak.cache.key']);
+        if (isset($span->attributes['forest.cache.key']) && is_string($span->attributes['forest.cache.key'])) {
+            $span->attributes['forest.cache.key'] = $this->cacheKey($span->attributes['forest.cache.key']);
         }
 
         foreach ($this->callbacks as $callback) {
